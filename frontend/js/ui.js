@@ -108,7 +108,7 @@ const UI = (() => {
     ShareUI.openShareModal(fileId, fileName);
   }
 
-  function renderFileDetail(file, icon) {
+  function renderFileDetail(file, icon, isAdmin = false) {
     const aiMode = file?.metadata?.ai_mode || "—";
     const matrixSize = file?.metadata?.matrix_size || "—";
     const modulus = file?.metadata?.modulus || 257;
@@ -168,9 +168,9 @@ const UI = (() => {
             <button class="shadcn-btn shadcn-btn-default flex-1 px-4 py-2.5" onclick="Download.handle(${file.id}, '${file.filename_original}');this.closest('.fixed.inset-0').remove()">
               ${I18n.t("files.tooltip_download")}
             </button>
-            <button class="shadcn-btn shadcn-btn-outline flex-1 px-4 py-2.5" onclick="SecurityUI.renderFileAnalysis(${file.id})">
+            ${isAdmin ? `<button class="shadcn-btn shadcn-btn-outline flex-1 px-4 py-2.5" onclick="SecurityUI.renderFileAnalysis(${file.id})">
               ${I18n.t("files.tooltip_analyze")}
-            </button>
+            </button>` : ""}
           </div>
         </div>
       </div>

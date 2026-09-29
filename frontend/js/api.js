@@ -221,6 +221,51 @@ const MockRouter = (() => {
     },
   ];
 
+  const directories = [
+    {
+      id: 101,
+      owner_id: 1,
+      filename_original: "Documents",
+      filename_stored: "dir_documents_1",
+      mime_type: "directory",
+      file_size_original: 0,
+      file_size_encrypted: 0,
+      encryption_type: "N/A",
+      parent_id: null,
+      is_directory: true,
+      created_at: "2026-07-01T08:00:00Z",
+      updated_at: "2026-07-01T08:00:00Z",
+    },
+    {
+      id: 102,
+      owner_id: 1,
+      filename_original: "Projects",
+      filename_stored: "dir_projects_1",
+      mime_type: "directory",
+      file_size_original: 0,
+      file_size_encrypted: 0,
+      encryption_type: "N/A",
+      parent_id: null,
+      is_directory: true,
+      created_at: "2026-07-02T08:00:00Z",
+      updated_at: "2026-07-02T08:00:00Z",
+    },
+    {
+      id: 103,
+      owner_id: 1,
+      filename_original: "Work",
+      filename_stored: "dir_work_1",
+      mime_type: "directory",
+      file_size_original: 0,
+      file_size_encrypted: 0,
+      encryption_type: "N/A",
+      parent_id: 101,
+      is_directory: true,
+      created_at: "2026-07-03T08:00:00Z",
+      updated_at: "2026-07-03T08:00:00Z",
+    },
+  ];
+
   const shares = [
     {
       id: 1,
@@ -448,7 +493,9 @@ const MockRouter = (() => {
         const u = user();
         const page = parseInt(query.page || "1");
         const perPage = parseInt(query.per_page || "20");
-        const ownedFiles = files.filter((f) => f.owner_id === u.id);
+        const ownedFiles = files.filter(
+          (f) => f.owner_id === u.id && (f.parent_id === null || f.parent_id === undefined),
+        );
         const total = ownedFiles.length;
         const paged = ownedFiles.slice((page - 1) * perPage, page * perPage);
         return {
@@ -483,6 +530,156 @@ const MockRouter = (() => {
           })
           .filter(Boolean);
         return { items: sharedFiles, total: sharedFiles.length };
+      }
+
+      if (path.startsWith("/files/search") && method === "GET") {
+        const u = user();
+        const q = (query.q || "").toLowerCase();
+        const ownedFiles = files.filter(
+          (f) =>
+            f.owner_id === u.id &&
+            f.filename_original.toLowerCase().includes(q),
+        );
+        return {
+          items: ownedFiles.map((f) => ({
+            ...f,
+            file_size_formatted: formatSize(f.file_size_original),
+          })),
+          total: ownedFiles.length,
+        };
+      }
+
+      // Directories
+      if (path === "/files/directories" && method === "GET") {
+        const u = user();
+        const parentId = query.parent_id ? parseInt(query.parent_id) : null;
+        const dirs = directories.filter(
+          (d) => d.owner_id === u.id && d.parent_id === parentId,
+        );
+        const items = dirs.map((d) => ({
+          ...d,
+          is_directory: true,
+          name: d.filename_original,
+          file_size_formatted: "",
+        }));
+        return {
+          items,
+          current_path: [],
+          total: items.length,
+        };
+      }
+
+      if (path === "/files/directories/all" && method === "GET") {
+        const u = user();
+        const userDirs = directories.filter((d) => d.owner_id === u.id);
+        const parentMap = {};
+        const nameMap = {};
+        userDirs.forEach((d) => {
+          parentMap[d.id] = d.parent_id;
+          nameMap[d.id] = d.filename_original;
+        });
+        const buildPath = (folderId) => {
+          const pathParts = [];
+          let currentId = parentMap[folderId];
+          while (currentId !== null && currentId !== undefined) {
+            pathParts.push(nameMap[currentId]);
+            currentId = parentMap[currentId];
+          }
+          pathParts.reverse();
+          return pathParts.join(" / ") || nameMap[folderId];
+        };
+        const items = userDirs.map((d) => ({
+          id: d.id,
+          name: d.filename_original,
+          parent_id: d.parent_id,
+          path: buildPath(d.id),
+        }));
+        return { items };
+      }
+
+      if (path === "/files/directories" && method === "POST") {
+        const u = user();
+        const name = body.name;
+        const parentId = body.parent_id || null;
+        const existing = directories.find(
+          (d) => d.owner_id === u.id && d.filename_original === name && d.parent_id === parentId,
+        );
+        if (existing) {
+          throw {
+            detail: "A folder with this name already exists in this location",
+            error_code: "CONFLICT",
+            statusCode: 409,
+          };
+        }
+        const newDir = {
+          id: Math.max(...directories.map((d) => d.id), 100) + 1,
+          owner_id: u.id,
+          filename_original: name,
+          filename_stored: `dir_${name}_${u.id}`,
+          mime_type: "directory",
+          file_size_original: 0,
+          file_size_encrypted: 0,
+          encryption_type: "N/A",
+          parent_id: parentId,
+          is_directory: true,
+          created_at: new Date().toISOString(),
+          updated_at: new Date().toISOString(),
+        };
+        directories.push(newDir);
+        return {
+          id: newDir.id,
+          name: newDir.filename_original,
+          parent_id: newDir.parent_id,
+          is_directory: true,
+          message: "Folder created successfully",
+        };
+      }
+
+      const dirDeleteMatch = path.match(/^\/files\/directories\/(\d+)$/);
+      if (dirDeleteMatch && method === "DELETE") {
+        const u = user();
+        const dirId = parseInt(dirDeleteMatch[1]);
+        const idx = directories.findIndex(
+          (d) => d.id === dirId && d.owner_id === u.id,
+        );
+        if (idx === -1) {
+          throw {
+            detail: "Folder not found",
+            error_code: "NOT_FOUND",
+            statusCode: 404,
+          };
+        }
+        directories.splice(idx, 1);
+        return { message: "Folder deleted successfully" };
+      }
+
+      if (path.startsWith("/files/") && method === "PATCH") {
+        const moveMatch = path.match(/^\/files\/(\d+)\/move$/);
+        if (moveMatch) {
+          const u = user();
+          const itemId = parseInt(moveMatch[1]);
+          const item = [...files, ...directories].find((i) => i.id === itemId);
+          if (!item || item.owner_id !== u.id) {
+            throw {
+              detail: "File or folder not found",
+              error_code: "NOT_FOUND",
+              statusCode: 404,
+            };
+          }
+          const targetParentId = body.target_parent_id || null;
+          if (targetParentId !== null) {
+            const target = directories.find((d) => d.id === targetParentId && d.owner_id === u.id);
+            if (!target) {
+              throw {
+                detail: "Target folder not found",
+                error_code: "NOT_FOUND",
+                statusCode: 404,
+              };
+            }
+          }
+          item.parent_id = targetParentId;
+          return { message: `Moved '${item.filename_original}' successfully` };
+        }
       }
 
       if (path.startsWith("/files/search") && method === "GET") {

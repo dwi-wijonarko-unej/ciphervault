@@ -280,7 +280,8 @@ const FileList = (() => {
     try {
       const file = await API.request("GET", `/files/${fileId}`);
       const icon = getFileIcon(file.filename_original);
-      UI.renderFileDetail(file, icon);
+      const user = App.getCurrentUser();
+      UI.renderFileDetail(file, icon, user?.role === "admin");
     } catch {
       UI.toast(I18n.t("files.detail_error"), "error");
     }

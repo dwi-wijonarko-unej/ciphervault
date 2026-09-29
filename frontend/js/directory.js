@@ -51,7 +51,7 @@ const DirectoryUI = (() => {
 
   function openCreateModal() {
     const currentDir = App.getDirectory();
-    UI.modal(
+    const overlay = UI.modal(
       I18n.t("directory.new_title"),
       `
         <p class="text-muted-foreground mb-4">${currentDir ? I18n.t("directory.create_desc_current") : I18n.t("directory.create_desc_root")}.</p>
@@ -83,7 +83,7 @@ const DirectoryUI = (() => {
               parent_id: App.getDirectory(),
             });
             UI.toast(I18n.t("directory.created"), "success");
-            document.querySelector(".fixed.inset-0.bg-black\\/50")?.remove();
+            overlay.remove();
             navigate(App.getDirectory());
           } catch (e) {
             result.innerHTML = `<p class="text-xs" style="color: var(--error);">${e.detail || I18n.t("directory.create_failed")}</p>`;
@@ -117,7 +117,7 @@ const DirectoryUI = (() => {
   }
 
   function openMoveModal(itemId, itemName) {
-    UI.modal(
+    const overlay = UI.modal(
       I18n.t("directory.move_title"),
       `
         <p class="text-muted-foreground mb-4">${I18n.t("directory.move_desc")} <strong>"${escapeHtml(itemName)}"</strong></p>
@@ -137,15 +137,13 @@ const DirectoryUI = (() => {
       const result = document.getElementById("move-result");
 
       try {
-        const res = await API.request("GET", "/files/directories");
-        res.items
-          .filter((i) => i.is_directory)
-          .forEach((folder) => {
-            const opt = document.createElement("option");
-            opt.value = folder.id;
-            opt.textContent = folder.name;
-            select.appendChild(opt);
-          });
+        const res = await API.request("GET", "/files/directories/all");
+        res.items.forEach((folder) => {
+          const opt = document.createElement("option");
+          opt.value = folder.id;
+          opt.textContent = folder.path;
+          select.appendChild(opt);
+        });
       } catch {
         // ignore — root option still available
       }
@@ -161,7 +159,7 @@ const DirectoryUI = (() => {
             };
             await API.request("PATCH", `/files/${itemId}/move`, body);
             UI.toast(I18n.t("directory.moved"), "success");
-            document.querySelector(".fixed.inset-0.bg-black\\/50")?.remove();
+            overlay.remove();
             navigate(App.getDirectory());
           } catch (e) {
             result.innerHTML = `<p class="text-xs" style="color: var(--error);">${e.detail || I18n.t("directory.move_failed")}</p>`;

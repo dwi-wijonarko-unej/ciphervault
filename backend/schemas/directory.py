@@ -37,3 +37,16 @@ class DirectoryContentsResponse(BaseModel):
 class BreadcrumbItem(BaseModel):
     id: int
     name: str
+
+
+class DirectoryAllItem(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: int
+    name: str
+    parent_id: Optional[int] = None
+    path: str
+
+
+class DirectoryAllResponse(BaseModel):
+    items: list[DirectoryAllItem]

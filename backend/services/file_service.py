@@ -38,6 +38,7 @@ class FileService:
             .filter(
                 StoredFile.owner_id == user.id,
                 StoredFile.is_directory == False,
+                StoredFile.parent_id.is_(None),
             )
             .order_by(StoredFile.created_at.desc())
         )

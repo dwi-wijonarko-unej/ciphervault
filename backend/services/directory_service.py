@@ -264,6 +264,45 @@ class DirectoryService:
         return {"message": "Folder deleted successfully"}
 
     @staticmethod
+    def list_all_folders(
+        db: Session,
+        user: User,
+    ) -> list[dict]:
+        """Return all folders with their full path for move dropdown."""
+        folders = (
+            db.query(StoredFile)
+            .filter(
+                StoredFile.owner_id == user.id,
+                StoredFile.is_directory == True,
+            )
+            .order_by(StoredFile.parent_id, StoredFile.filename_original)
+            .all()
+        )
+
+        # Build parent map for path construction
+        parent_map = {f.id: f.parent_id for f in folders}
+        name_map = {f.id: f.filename_original for f in folders}
+
+        def build_path(folder_id):
+            path_parts = []
+            current_id = parent_map.get(folder_id)
+            while current_id is not None:
+                path_parts.append(name_map[current_id])
+                current_id = parent_map.get(current_id)
+            path_parts.reverse()
+            return " / ".join(path_parts)
+
+        return [
+            {
+                "id": folder.id,
+                "name": folder.filename_original,
+                "parent_id": folder.parent_id,
+                "path": build_path(folder.id) or folder.filename_original,
+            }
+            for folder in folders
+        ]
+
+    @staticmethod
     def _delete_recursive(db: Session, user: User, folder: StoredFile) -> None:
         """Recursively delete folder contents, then the folder itself."""
         children = db.query(StoredFile).filter(StoredFile.parent_id == folder.id).all()

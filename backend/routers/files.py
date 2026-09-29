@@ -7,6 +7,8 @@ from backend.middleware.auth_middleware import get_current_user
 from backend.middleware.role_guard import require_admin
 from backend.models import StoredFile, User
 from backend.schemas.directory import (
+    DirectoryAllItem,
+    DirectoryAllResponse,
     DirectoryContentsResponse,
     DirectoryCreate,
     MoveRequest,
@@ -88,6 +90,15 @@ def list_directories(
 ) -> DirectoryContentsResponse:
     result = DirectoryService.list_contents(db, current_user, parent_id)
     return DirectoryContentsResponse(**result)
+
+
+@router.get("/directories/all", response_model=DirectoryAllResponse)
+def list_all_directories(
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+) -> DirectoryAllResponse:
+    result = DirectoryService.list_all_folders(db, current_user)
+    return DirectoryAllResponse(items=result)
 
 
 @router.delete("/directories/{dir_id}")
