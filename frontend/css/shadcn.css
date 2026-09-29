@@ -265,3 +265,112 @@
     transform: none;
   }
 }
+
+/* Password strength meter */
+.pwd-strength {
+  display: none;
+  flex-direction: column;
+  gap: 0.45rem;
+  margin-top: 0.6rem;
+}
+.pwd-strength:not(.hidden) {
+  display: flex;
+}
+.pwd-strength-bars {
+  display: flex;
+  gap: 0.3rem;
+}
+.pwd-strength-bars span {
+  flex: 1;
+  height: 4px;
+  border-radius: 9999px;
+  background-color: var(--input);
+  transition: background-color 0.2s ease;
+}
+.pwd-strength[data-score="1"] .pwd-strength-bars span:nth-child(-n + 1) {
+  background-color: var(--destructive);
+}
+.pwd-strength[data-score="2"] .pwd-strength-bars span:nth-child(-n + 2) {
+  background-color: var(--warning);
+}
+.pwd-strength[data-score="3"] .pwd-strength-bars span:nth-child(-n + 3) {
+  background-color: #2f9e6f;
+}
+.pwd-strength[data-score="4"] .pwd-strength-bars span {
+  background-color: #15803d;
+}
+.pwd-strength-meta {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+.pwd-strength-label {
+  font-size: 0.7rem;
+  font-weight: 600;
+  color: var(--muted-foreground);
+}
+.pwd-strength[data-score="1"] .pwd-strength-label {
+  color: var(--destructive);
+}
+.pwd-strength[data-score="2"] .pwd-strength-label {
+  color: var(--warning);
+}
+.pwd-strength[data-score="3"] .pwd-strength-label {
+  color: #2f9e6f;
+}
+.pwd-strength[data-score="4"] .pwd-strength-label {
+  color: #15803d;
+}
+.pwd-strength-bits,
+.pwd-strength-crack {
+  font-size: 0.7rem;
+  color: var(--muted-foreground);
+}
+.pwd-rules {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.2rem 0.6rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.pwd-rules li {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-size: 0.7rem;
+  color: var(--muted-foreground);
+  transition: color 0.15s ease;
+}
+.pwd-rule-mark {
+  width: 0.75rem;
+  text-align: center;
+}
+.pwd-rules li.met {
+  color: var(--success);
+}
+
+/* Password confirmation match */
+.pwd-match {
+  display: none;
+  margin-top: 0.4rem;
+  font-size: 0.7rem;
+}
+.pwd-match:not(.hidden) {
+  display: block;
+}
+.pwd-match.is-ok {
+  color: var(--success);
+}
+.pwd-match.is-error {
+  color: var(--destructive);
+}
+
+/* Input error state */
+.shadcn-input.is-error {
+  border-color: var(--destructive);
+}
+.shadcn-input.is-error:focus {
+  box-shadow: 0 0 0 2px var(--destructive);
+}
