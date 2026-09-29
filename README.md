@@ -168,12 +168,12 @@ Saat pertama kali dijalankan, sistem otomatis membuat akun default:
 ### Keterangan health endpoint
 
 - `GET /health/live`:
-  - Memastikan proses API hidup.
+    - Memastikan proses API hidup.
 - `GET /health/ready`:
-  - Memastikan API siap menerima traffic (termasuk pengecekan koneksi database).
-  - Mengembalikan `503` jika belum siap.
+    - Memastikan API siap menerima traffic (termasuk pengecekan koneksi database).
+    - Mengembalikan `503` jika belum siap.
 - `GET /health`:
-  - Alias ke readiness untuk kompatibilitas lama.
+    - Alias ke readiness untuk kompatibilitas lama.
 
 ## Environment variables
 
@@ -233,8 +233,8 @@ Pengecualian: `POST /api-keys` hanya menerima JWT (tidak bisa membuat key dengan
 
 - **Download real** via `GET /files/{id}/download` → mendapatkan file asli hasil dekripsi
 - **Share file** ke user lain (server wrapping key):
-  - `POST /files/{id}/share` dengan `recipient_username`
-  - Cek duplikat → 409, share diri sendiri → 400, user tidak ada → 404
+    - `POST /files/{id}/share` dengan `recipient_username`
+    - Cek duplikat → 409, share diri sendiri → 400, user tidak ada → 404
 - **Revoke share** — `DELETE /files/shares/{id}` (owner only)
 - **Shared with Me** — tab terpisah menampilkan file yang dibagikan ke user
 - Recipient bisa mendownload file identik byte-per-byte
@@ -248,7 +248,8 @@ Pengecualian: `POST /api-keys` hanya menerima JWT (tidak bisa membuat key dengan
 - Pindahkan file antar folder via `PATCH /files/{id}/move`
 - Hapus folder via `DELETE /files/directories/{id}`
 - List konten folder via `GET /files/directories` (file + subfolder)
-- Integrasi penuh dengan upload, download, dan sharing
+- **Search file** via `GET /files/search?q=` (case-insensitive, debounced live search)
+- Integrasi penuh dengan upload, download, sharing, dan search
 
 ## Alur Download (9 Langkah)
 
@@ -298,12 +299,17 @@ pytest tests/test_download_flow.py tests/test_share_flow.py -v
 - `422 Unprocessable Entity`: format request upload salah (pastikan field bernama `file`).
 - Upload gagal saat startup: pastikan dependency `python-multipart` sudah terpasang (sudah ada di `requirements.txt`).
 - Tombol login/register tidak merespons atau dashboard blank (`Auth.redirectIfNotLoggedIn is not a function`):
-  1. Jalankan ulang container: `docker compose up --build -d`
-  2. Hard refresh browser (`Ctrl+F5`) atau aktifkan `Disable cache` di DevTools.
-  3. Logout dan login ulang agar token tersinkron.
+    1. Jalankan ulang container: `docker compose up --build -d`
+    2. Hard refresh browser (`Ctrl+F5`) atau aktifkan `Disable cache` di DevTools.
+    3. Logout dan login ulang agar token tersinkron.
 - Download gagal dengan `500`: periksa log container (`docker compose logs api`). File key mismatch atau metadata korupsi mungkin penyebabnya.
 
 ### Tahap 5 — Production Ready (v6)
+
+- CSP (`Content-Security-Policy`) sudah dikonfigurasi di `backend/middleware/security_headers.py`
+- `style-src-elem` ditambahkan untuk mengizinkan `https://fonts.googleapis.com`
+- Tailwind CDN (`https://cdn.tailwindcss.com`) dan Google Fonts sudah di-whitelist
+- Semua endpoint sudah teruji dengan 162 test scenarios
 
 - **RBAC dua tier**: `admin` (lihat parameter kripto, kelola user) vs `user` (hanya operasi file)
 - **Admin Panel** — kelola user: promote/demote, activate/deactivate, reset password, delete
@@ -370,12 +376,12 @@ AI Selector berada di `backend/crypto/ai_selector.py` dan terdiri dari tiga fung
 
 1. **`extract_features(file_bytes, extension)`** — Mengekstrak 6 fitur dari file: `size` (byte), `entropy` (Shannon, 0–8 bit), `mean`, `std`, `unique_bytes`, dan `extension`.
 2. **`adaptive_split(features)`** — Decision tree berbasis aturan yang menghasilkan rasio adaptif (0.90–0.999) berdasarkan ukuran, entropi, dan ekstensi file:
-   - `> 500 MB` → `0.999`
-   - `> 100 MB` → `0.995`
-   - `> 10 MB` → `0.990`
-   - `entropy > 7.5` → `0.985` (file sudah acak)
-   - `.txt / .csv / .json` → `0.90`
-   - default → `0.95`
+    - `> 500 MB` → `0.999`
+    - `> 100 MB` → `0.995`
+    - `> 10 MB` → `0.990`
+    - `entropy > 7.5` → `0.985` (file sudah acak)
+    - `.txt / .csv / .json` → `0.90`
+    - default → `0.95`
 3. **`choose_matrix_size_by_split(data_length, split_ratio)`** — Mengestimasi ukuran matriks dengan rumus `√(data_length × split_ratio)`, lalu memilih elemen terbesar dari `SUPPORTED_MATRIX_SIZES = (4, 6, 8, 12, 16, 24, 32, 48)` yang tidak melebihi estimasi tersebut.
 
 ### Alur End-to-End
@@ -406,3 +412,5 @@ flowchart TD
 ```bash
 pytest -q
 ```
+
+**Status:** 162 tests passing. Fase 0-4 selesai. Fase 7-9 (SaaS completeness, scaling, compliance) sedang dalam rencana — lihat `NEXT_PHASES.md`.

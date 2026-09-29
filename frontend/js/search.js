@@ -83,9 +83,57 @@ const Search = (() => {
         return div.innerHTML;
     }
 
-    return { init, performSearch };
+    function render(container, onSearchCallback) {
+        if (!container) return;
+        container.innerHTML = `
+            <div class="search-component mb-4">
+                <div class="relative">
+                    <input id="search-input" type="text" placeholder="Search files..." class="w-full px-4 py-3 rounded-lg border border-border bg-surface text-primary focus:outline-none focus:ring-2 focus:ring-primary/20 transition-all" />
+                    <svg class="absolute right-3 top-3.5 w-5 h-5 text-muted" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                </div>
+                <div id="search-results" class="mt-3"></div>
+            </div>
+        `;
+
+        const input = document.getElementById("search-input");
+        if (!input) return;
+
+        input.addEventListener("input", (e) => {
+            clearTimeout(debounceTimer);
+            const query = e.target.value.trim();
+            if (query.length === 0) {
+                document.getElementById("search-results").innerHTML = "";
+                if (onSearchCallback) onSearchCallback("");
+                return;
+            }
+            debounceTimer = setTimeout(async () => {
+                try {
+                    const url = new URL(
+                        "/files/search",
+                        window.location.origin,
+                    );
+                    url.searchParams.set("q", query);
+                    url.searchParams.set("page", "1");
+                    url.searchParams.set("per_page", "20");
+                    const response = await window.API.request(
+                        "GET",
+                        url.pathname + url.search,
+                    );
+                    renderResults(response);
+                    if (onSearchCallback) onSearchCallback(query);
+                } catch (err) {
+                    console.error("Search error:", err);
+                }
+            }, DEBOUNCE_DELAY);
+        });
+    }
+
+    return { init, performSearch, render };
 })();
 
 document.addEventListener("DOMContentLoaded", () => {
     Search.init();
 });
+
+// Make Search globally available for app.js
+window.Search = Search;
