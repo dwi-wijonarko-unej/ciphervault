@@ -1,27 +1,91 @@
 const Search = (() => {
-  let debounceTimer = null;
+    let debounceTimer = null;
+    const DEBOUNCE_DELAY = 300;
 
-  function render(container, onSearch) {
-    container.innerHTML = `
-      <div class="mb-4">
-        <div class="relative flex items-center">
-          <svg class="absolute left-3.5 pointer-events-none" style="color: var(--muted-foreground);" xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-          <input class="w-full pl-10 pr-4 py-2.5 bg-muted border border-border rounded-md text-sm text-primary placeholder-muted-foreground outline-none transition-all focus:border-[#2d6a4f] focus:ring-[3px] focus:ring-[rgba(45,106,79,0.1)]" type="text" id="search-input" placeholder="${I18n.t("search.placeholder")}" autocomplete="off">
+    function init() {
+        const searchInput = document.getElementById("search-input");
+        if (!searchInput) return;
+
+        searchInput.addEventListener("input", (e) => {
+            clearTimeout(debounceTimer);
+            debounceTimer = setTimeout(() => {
+                performSearch(e.target.value);
+            }, DEBOUNCE_DELAY);
+        });
+    }
+
+    async function performSearch(query) {
+        try {
+            const url = new URL("/files/search", window.location.origin);
+            url.searchParams.set("q", query.trim());
+            url.searchParams.set("page", "1");
+            url.searchParams.set("per_page", "20");
+
+            const response = await window.API.request(
+                "GET",
+                url.pathname + url.search,
+            );
+            renderResults(response);
+        } catch (err) {
+            console.error("Search error:", err);
+            window.UI.toast(
+                "Search failed: " + (err.message || "Unknown error"),
+                "error",
+            );
+        }
+    }
+
+    function renderResults(data) {
+        const container = document.getElementById("search-results");
+        if (!container) return;
+
+        if (!data || !data.items || data.items.length === 0) {
+            container.innerHTML = `
+        <div class="empty-state text-center py-12">
+          <p class="text-muted">No files found matching your search.</p>
+        </div>`;
+            return;
+        }
+
+        const itemsHtml = data.items
+            .map(
+                (file) => `
+      <div class="file-card p-4 border border-border rounded-lg hover:bg-surface-hover transition-colors">
+        <div class="flex items-center justify-between">
+          <div>
+            <h4 class="font-medium text-primary">${escapeHtml(file.filename_original)}</h4>
+            <p class="text-sm text-muted">${file.file_size_formatted || formatSize(file.file_size_original)} · ${file.mime_type}</p>
+          </div>
+          <a href="/files/${file.id}" class="text-sm text-primary hover:underline">View</a>
         </div>
       </div>
+    `,
+            )
+            .join("");
+
+        container.innerHTML = `
+      <div class="space-y-3">
+        <p class="text-sm text-muted">Found ${data.total} result${data.total !== 1 ? "s" : ""}</p>
+        <div class="grid gap-3">${itemsHtml}</div>
+      </div>
     `;
-
-    const input = document.getElementById("search-input");
-    if (input) {
-      input.addEventListener("input", () => {
-        clearTimeout(debounceTimer);
-        debounceTimer = setTimeout(() => {
-          const query = input.value.trim();
-          if (onSearch) onSearch(query);
-        }, 350);
-      });
     }
-  }
 
-  return { render };
+    function formatSize(bytes) {
+        if (bytes < 1024) return bytes + " B";
+        if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(1) + " KB";
+        return (bytes / (1024 * 1024)).toFixed(1) + " MB";
+    }
+
+    function escapeHtml(text) {
+        const div = document.createElement("div");
+        div.textContent = text;
+        return div.innerHTML;
+    }
+
+    return { init, performSearch };
 })();
+
+document.addEventListener("DOMContentLoaded", () => {
+    Search.init();
+});
