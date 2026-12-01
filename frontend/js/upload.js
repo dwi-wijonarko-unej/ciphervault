@@ -75,7 +75,7 @@ const Upload = (() => {
       const res = await API.request("POST", "/files/upload", formData, true);
       const bar = document.getElementById(pid);
       if (bar) bar.style.width = "100%";
-      statusEl.textContent = `${formatFileSize(file.size)} — ${I18n.t("upload.encrypted_with", { type: res.encryption_type || "UHC+AES+RSA" })}`;
+      statusEl.textContent = `${formatFileSize(file.size)} — ${I18n.t("upload.encrypted_with")}`;
       item.style.borderColor = "var(--success)";
       UI.toast(I18n.t("upload.success", { filename: file.name }), "success");
 

@@ -109,11 +109,6 @@ const UI = (() => {
   }
 
   function renderFileDetail(file, icon, isAdmin = false) {
-    const aiMode = file?.metadata?.ai_mode || "—";
-    const matrixSize = file?.metadata?.matrix_size || "—";
-    const modulus = file?.metadata?.modulus || 257;
-    const logisticR = file?.logistic_r || file?.metadata?.logistic_r || "—";
-
     const sidePanel = document.createElement("div");
     sidePanel.className = "fixed inset-0 z-[7000] flex justify-end modal-enter";
     sidePanel.innerHTML = `
@@ -136,20 +131,9 @@ const UI = (() => {
           <div class="bg-muted border border-border rounded-lg p-4">
             <h4 class="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-3">${I18n.t("files.stats_encryption")}</h4>
             <div class="space-y-2.5">
-              <div class="flex justify-between"><span class="text-sm text-muted-foreground">Layer 1</span><span class="text-sm font-medium">UHC (mod ${modulus})</span></div>
-              <div class="flex justify-between"><span class="text-sm text-muted-foreground">Layer 2</span><span class="text-sm font-medium">${
-                file.encryption_type
-                  ? file.encryption_type
-                      .split("+")
-                      .filter((p) => p !== "UHC")
-                      .join(" + ")
-                  : "AES-256-CBC + RSA-OAEP"
-              }</span></div>
-              <div class="flex justify-between"><span class="text-sm text-muted-foreground">Key Wrap</span><span class="text-sm font-medium">RSA-OAEP (SHA-256)</span></div>
-              <div class="flex justify-between"><span class="text-sm text-muted-foreground">AI Mode</span><span class="text-sm font-medium">${aiMode}</span></div>
-              <div class="flex justify-between"><span class="text-sm text-muted-foreground">Matrix Size</span><span class="text-sm font-medium">${matrixSize}</span></div>
-              <div class="flex justify-between"><span class="text-sm text-muted-foreground">Modulus</span><span class="text-sm font-medium">${modulus}</span></div>
-              <div class="flex justify-between"><span class="text-sm text-muted-foreground">Logistic R</span><span class="text-sm font-medium">${logisticR}</span></div>
+              <div class="flex justify-between"><span class="text-sm text-muted-foreground">${I18n.t("files.stats_status")}</span><span class="text-sm font-medium" style="color: var(--success);">${I18n.t("files.stats_protected")}</span></div>
+              <div class="flex justify-between"><span class="text-sm text-muted-foreground">${I18n.t("files.stats_storage")}</span><span class="text-sm font-medium">${I18n.t("files.stats_zero_knowledge")}</span></div>
+              <div class="flex justify-between"><span class="text-sm text-muted-foreground">${I18n.t("files.detail_integrity")}</span><span class="text-sm font-medium">${I18n.t("files.detail_verified")}</span></div>
             </div>
           </div>
 

@@ -104,7 +104,7 @@
   "auth.demo_disabled": "Auto-login demo dinonaktifkan. Silakan masuk dengan akun yang valid.",
 
   "dashboard.title": "File Saya",
-  "dashboard.encrypted_with": "Dienkripsi dengan aman",
+  "dashboard.encrypted_with": "File Anda terenkripsi dan tersimpan dengan aman.",
   "dashboard.new_folder": "Folder Baru",
   "dashboard.upload_file": "Unggah File",
   "dashboard.admin_required": "Akses admin diperlukan untuk melihat konfigurasi sistem.",
@@ -126,7 +126,7 @@
   "upload.browse": "atau klik untuk menjelajahi — file hingga 100MB",
   "upload.encrypting": "Mengenkripsi & mengunggah...",
   "upload.success": "\"{filename}\" berhasil diunggah",
-  "upload.encrypted_with": "Dienkripsi dengan {type} ✓",
+  "upload.encrypted_with": "Terenkripsi ✓",
   "upload.failed": "Gagal mengunggah: {filename}",
   "upload.error_detail": "Gagal: {error}",
 
@@ -164,6 +164,10 @@
   "files.detail_error": "Gagal memuat detail file",
   "files.stats_total": "Total Item",
   "files.stats_encryption": "Enkripsi",
+  "files.stats_encryption_value": "Aktif",
+  "files.row_encrypted": "Terenkripsi",
+  "files.detail_integrity": "Keutuhan",
+  "files.detail_verified": "Terverifikasi",
   "files.stats_storage": "Penyimpanan",
   "files.stats_zero_knowledge": "Terenkripsi",
   "files.stats_status": "Status",

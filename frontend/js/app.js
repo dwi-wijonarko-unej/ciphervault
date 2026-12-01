@@ -177,15 +177,6 @@ const App = (() => {
     }
   }
 
-  function buildEncryptionSummary() {
-    const aiMode = systemConfig?.ai_mode || "multi_feature_adaptive";
-    const adaptiveR =
-      systemConfig?.ai_adaptive_r === true ? "adaptive-r" : "fixed-r";
-    const layer2 = systemConfig?.layer2_algorithm || "AES-256-CBC + RSA-OAEP";
-
-    return `UHC + ${layer2} (${aiMode}, ${adaptiveR})`;
-  }
-
   function setDirectory(dirId) {
     currentDirectoryId = dirId ?? null;
   }
@@ -195,15 +186,13 @@ const App = (() => {
   }
 
   async function renderDashboard(container) {
-    const encryptionSummary = buildEncryptionSummary();
-
     container.innerHTML = `
       <div class="page-enter">
         <div id="directory-toolbar"></div>
         <div class="flex items-center justify-between mb-6 flex-wrap gap-3">
           <div>
             <h1 class="text-3xl font-black font-heading tracking-tight">${I18n.t("dashboard.title")}</h1>
-            <p class="text-sm text-muted-foreground mt-1">${I18n.t("dashboard.encrypted_with")} <span style="color: var(--success);" class="font-medium">${encryptionSummary}</span></p>
+            <p class="text-sm text-muted-foreground mt-1">${I18n.t("dashboard.encrypted_with")}</p>
           </div>
           <div class="flex items-center gap-2">
             <button class="shadcn-btn shadcn-btn-outline px-4 py-2.5" onclick="DirectoryUI.openCreateModal()">

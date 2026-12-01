@@ -146,21 +146,21 @@
       <h2 id="s1" class="text-2xl font-bold mt-12 mb-3 text-primary">1. Data yang Kami Kumpulkan</h2>
       <ul class="text-[14px] space-y-2 list-disc pl-5">
         <li><strong>Data akun:</strong> username dan alamat email yang Anda berikan saat registrasi.</li>
-        <li><strong>Kredensial (terproteksi):</strong> password di-hash menggunakan bcrypt; salt dan derived key hash disimpan menggunakan PBKDF2 (100.000 iterasi). Plaintext password tidak pernah disimpan.</li>
-        <li><strong>Metadata file:</strong> nama file asli, ukuran, tipe MIME, dan metadata enkripsi (ukuran matriks, rasio split, decision trace AI Selector).</li>
+        <li><strong>Kredensial (terproteksi):</strong> kata sandi Anda disimpan dalam bentuk tersandi (hash), bukan teks asli, sehingga tidak bisa dibaca siapa pun — termasuk kami.</li>
+        <li><strong>Metadata file:</strong> nama file, ukuran, jenis file, serta informasi teknis yang dibutuhkan untuk membuka file kembali.</li>
         <li><strong>Log aktivitas:</strong> tindakan seperti login, upload, download, share, dan revoke untuk audit keamanan.</li>
-        <li><strong>Token teknis:</strong> JWT sesi dan API Key (hash) untuk autentikasi.</li>
+        <li><strong>Token teknis:</strong> token sesi dan kunci API (dalam bentuk tersandi) agar akun Anda tetap masuk dengan aman.</li>
       </ul>
       <p class="text-[14px] mt-3"><strong>Yang TIDAK kami kumpulkan:</strong> kami tidak melacak penjelajahan web Anda, tidak memasang iklan pihak ketiga, dan tidak menjual data Anda.</p>
 
       <h2 id="s2" class="text-2xl font-bold mt-10 mb-3 text-primary">2. Bagaimana File Anda Disimpan</h2>
-      <p class="text-[14px]">Setiap file yang Anda unggah dienkripsi sebelum meninggalkan proses aplikasi, menggunakan arsitektur hibrida berlapis:</p>
+      <p class="text-[14px]">Setiap file dienkripsi sebelum disimpan, dengan beberapa lapis pengamanan:</p>
       <ul class="text-[14px] space-y-2 list-disc pl-5">
-        <li><strong>Lapisan 1 — UHC (Unimodular Hill Cipher):</strong> plaintext dienkripsi dengan matriks kunci yang dihasilkan dari logistic map.</li>
-        <li><strong>Lapisan 2 — AES-256-CBC:</strong> output UHC dibungkus penuh (cascade) dengan AES, IV acak per file.</li>
-        <li><strong>Penyalutan kunci sesi:</strong> kunci sesi di-wrap dengan user key (PBKDF2-derived) dan RSA-OAEP global.</li>
+        <li><strong>Lapisan pertama:</strong> isi file diacak dengan kunci unik milik file itu sendiri.</li>
+        <li><strong>Lapisan kedua:</strong> hasilnya dikunci lagi dengan standar enkripsi kelas perbankan (AES-256).</li>
+        <li><strong>Pengamanan kunci:</strong> kunci file dibungkus dengan kunci milik Anda, sehingga hanya Anda yang bisa membukanya.</li>
       </ul>
-      <p class="text-[14px] mt-3"><strong>Hanya ciphertext yang tersimpan di server.</strong> Plaintext file Anda tidak pernah menulis ke disk. Tanpa password Anda, file tidak dapat didekripsi—termasuk oleh kami.</p>
+      <p class="text-[14px] mt-3"><strong>Yang tersimpan di server hanya bentuk acak file Anda, bukan isi aslinya.</strong> Tanpa kata sandi Anda, file yang tersimpan tidak dapat dibuka kembali.</p>
 
       <h2 id="s3" class="text-2xl font-bold mt-10 mb-3 text-primary">3. Penggunaan Data</h2>
       <ul class="text-[14px] space-y-2 list-disc pl-5">
@@ -188,10 +188,10 @@
 
       <h2 id="s6" class="text-2xl font-bold mt-10 mb-3 text-primary">6. Keamanan</h2>
       <ul class="text-[14px] space-y-2 list-disc pl-5">
-        <li>Enkripsi at-rest untuk seluruh file (UHC + AES cascade) sebagaimana dijelaskan di atas.</li>
-        <li>RBAC (Role-Based Access Control): peran <span class="font-mono">admin</span> dan <span class="font-mono">user</span> membatasi akses ke fitur teknis.</li>
-        <li>Verifikasi integritas SHA-256 saat download untuk mendeteksi manipulasi ciphertext.</li>
-        <li>Database produksi menggunakan PostgreSQL dengan koneksi terisolasi antar-container.</li>
+        <li>Seluruh file disimpan dalam bentuk terenkripsi seperti dijelaskan di atas.</li>
+        <li>Hak akses berjenjang: hanya peran tertentu yang dapat membuka fitur teknis.</li>
+        <li>Pemeriksaan keutuhan file saat diunduh untuk memastikan file tidak berubah.</li>
+        <li>Database dilindungi dan hanya dapat diakses dari dalam sistem kami.</li>
       </ul>
       <p class="text-[14px] mt-3">Detail prosedur insiden tersedia di <a href="breach.html" class="underline" style="color: var(--primary);">Prosedur Data Breach</a>.</p>
 
@@ -205,7 +205,7 @@
       </ul>
 
       <h2 id="s8" class="text-2xl font-bold mt-10 mb-3 text-primary">8. Cookie &amp; Token Sesi</h2>
-      <p class="text-[14px]">CipherVault tidak menggunakan cookie pelacak pihak ketiga. Kami menyimpan preferensi tema di <span class="font-mono">localStorage</span> dan JWT sesi di sisi klien (client-side). API Key disimpan hanya dalam bentuk hash di server.</p>
+      <p class="text-[14px]">CipherVault tidak menggunakan cookie pelacak pihak ketiga. Kami hanya menyimpan preferensi tema dan token sesi di browser Anda agar Anda tetap masuk dengan aman. Kunci API disimpan dalam bentuk tersandi di server.</p>
 
       <h2 id="s9" class="text-2xl font-bold mt-10 mb-3 text-primary">9. Kontak</h2>
       <p class="text-[14px]">Pertanyaan terkait privasi: <span class="font-mono" style="color: var(--primary);">privacy@ciphervault.io</span></p>
@@ -219,21 +219,21 @@
       <h2 id="s1e" class="text-2xl font-bold mt-12 mb-3 text-primary">1. Data We Collect</h2>
       <ul class="text-[14px] space-y-2 list-disc pl-5">
         <li><strong>Account data:</strong> username and email address you provide during registration.</li>
-        <li><strong>Credentials (protected):</strong> passwords are hashed using bcrypt; salt and derived key hashes are stored using PBKDF2 (100,000 iterations). Plaintext passwords are never stored.</li>
-        <li><strong>File metadata:</strong> original filename, size, MIME type, and encryption metadata (matrix size, split ratio, AI Selector decision trace).</li>
+        <li><strong>Credentials (protected):</strong> your password is stored as a scrambled (hashed) value, not as plain text, so no one can read it — including us.</li>
+        <li><strong>File metadata:</strong> file name, size, file type, and the technical details needed to open the file again.</li>
         <li><strong>Activity logs:</strong> actions such as login, upload, download, share, and revoke for security auditing.</li>
-        <li><strong>Technical tokens:</strong> session JWT and API Key (hash) for authentication.</li>
+        <li><strong>Technical tokens:</strong> a session token and an API key (stored scrambled) to keep your account signed in securely.</li>
       </ul>
       <p class="text-[14px] mt-3"><strong>What we do NOT collect:</strong> we do not track your web browsing, do not serve third-party ads, and do not sell your data.</p>
 
       <h2 id="s2e" class="text-2xl font-bold mt-10 mb-3 text-primary">2. How Your Files Are Stored</h2>
-      <p class="text-[14px]">Every file you upload is encrypted before leaving the application process, using a layered hybrid architecture:</p>
+      <p class="text-[14px]">Every file is encrypted before it is stored, using several layers of protection:</p>
       <ul class="text-[14px] space-y-2 list-disc pl-5">
-        <li><strong>Layer 1 — UHC (Unimodular Hill Cipher):</strong> plaintext is encrypted with a key matrix generated from a logistic map.</li>
-        <li><strong>Layer 2 — AES-256-CBC:</strong> UHC output is fully wrapped (cascade) with AES, using a random IV per file.</li>
-        <li><strong>Session key wrapping:</strong> session key is wrapped with user key (PBKDF2-derived) and global RSA-OAEP.</li>
+        <li><strong>First layer:</strong> the file's contents are scrambled with a unique key that belongs to that file.</li>
+        <li><strong>Second layer:</strong> the result is locked again with a bank-grade encryption standard (AES-256).</li>
+        <li><strong>Key protection:</strong> the file's key is wrapped with a key that belongs to you, so only you can open it.</li>
       </ul>
-      <p class="text-[14px] mt-3"><strong>Only ciphertext is stored on the server.</strong> Your file plaintext is never written to disk. Without your password, files cannot be decrypted — including by us.</p>
+      <p class="text-[14px] mt-3"><strong>The server only stores the scrambled form of your file, not its original contents.</strong> Without your password, a stored file cannot be opened again.</p>
 
       <h2 id="s3e" class="text-2xl font-bold mt-10 mb-3 text-primary">3. Data Usage</h2>
       <ul class="text-[14px] space-y-2 list-disc pl-5">
@@ -261,10 +261,10 @@
 
       <h2 id="s6e" class="text-2xl font-bold mt-10 mb-3 text-primary">6. Security</h2>
       <ul class="text-[14px] space-y-2 list-disc pl-5">
-        <li>At-rest encryption for all files (UHC + AES cascade) as described above.</li>
-        <li>RBAC (Role-Based Access Control): <span class="font-mono">admin</span> and <span class="font-mono">user</span> roles restrict access to technical features.</li>
-        <li>SHA-256 integrity verification on download to detect ciphertext tampering.</li>
-        <li>Production database uses PostgreSQL with isolated inter-container connections.</li>
+        <li>All files are stored in encrypted form as described above.</li>
+        <li>Tiered access rights: only certain roles can open technical features.</li>
+        <li>File integrity checks on download to make sure files have not changed.</li>
+        <li>The database is protected and can only be reached from inside our system.</li>
       </ul>
       <p class="text-[14px] mt-3">Incident procedure details are available at <a href="breach.html" class="underline" style="color: var(--primary);">Data Breach Procedure</a>.</p>
 
@@ -278,7 +278,7 @@
       </ul>
 
       <h2 id="s8e" class="text-2xl font-bold mt-10 mb-3 text-primary">8. Cookies &amp; Session Tokens</h2>
-      <p class="text-[14px]">CipherVault does not use third-party tracking cookies. We store theme preferences in <span class="font-mono">localStorage</span> and session JWT on the client side. API Keys are stored only as hashes on the server.</p>
+      <p class="text-[14px]">CipherVault does not use third-party tracking cookies. We only store theme preferences and a session token in your browser to keep you securely signed in. API keys are stored in scrambled form on the server.</p>
 
       <h2 id="s9e" class="text-2xl font-bold mt-10 mb-3 text-primary">9. Contact</h2>
       <p class="text-[14px]">Privacy inquiries: <span class="font-mono" style="color: var(--primary);">privacy@ciphervault.io</span></p>

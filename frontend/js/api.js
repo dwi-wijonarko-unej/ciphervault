@@ -313,7 +313,7 @@ const MockRouter = (() => {
       file_id: 5,
       file_name: "README.md",
       timestamp: "2026-07-05T11:20:00Z",
-      details: "File uploaded — encrypted with UHC + AES-256-CBC + RSA-OAEP",
+      details: "File uploaded and encrypted securely",
     },
     {
       id: 2,
@@ -331,7 +331,7 @@ const MockRouter = (() => {
       file_id: 4,
       file_name: "Source_Code_v2.zip",
       timestamp: "2026-07-04T16:45:00Z",
-      details: "File uploaded — adaptive_split ratio 0.95",
+      details: "File uploaded and encrypted securely",
     },
     {
       id: 4,
@@ -385,7 +385,7 @@ const MockRouter = (() => {
       file_id: 1,
       file_name: "Proposal_Riset.pdf",
       timestamp: "2026-07-04T10:30:00Z",
-      details: "Downloaded shared file — RSA unwrap + AES decrypt",
+      details: "Downloaded a shared file",
     },
     {
       id: 10,
@@ -394,7 +394,7 @@ const MockRouter = (() => {
       file_id: 6,
       file_name: "presentasi_q3.pptx",
       timestamp: "2026-07-06T08:00:00Z",
-      details: "File uploaded — matrix_size AI selected n=8",
+      details: "File uploaded and encrypted securely",
     },
   ];
 

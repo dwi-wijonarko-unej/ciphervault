@@ -123,7 +123,7 @@
       </p>
 
       <h2 id="s1" class="text-2xl font-bold mt-12 mb-3 text-primary">1. Komitmen Keamanan</h2>
-      <p class="text-[14px]">Kami merancang CipherVault dengan asumsi bahwa setiap data adalah target. Semua file dienkripsi (UHC + AES cascade) sebelum disimpan, sehingga insiden kebocoran storage tidak otomatis mengungkap plaintext. Meski demikian, kami siap merespons bila terjadi pelanggaran.</p>
+      <p class="text-[14px]">Kami merancang CipherVault dengan asumsi bahwa setiap data adalah target. Semua file disimpan dalam bentuk terenkripsi, sehingga kebocoran penyimpanan tidak otomatis membuka isi file Anda. Meski demikian, kami siap merespons bila terjadi pelanggaran.</p>
 
       <h2 id="s2" class="text-2xl font-bold mt-10 mb-3 text-primary">2. Definisi Data Breach</h2>
       <p class="text-[14px]">Pelanggaran data pribadi (<em>personal data breach</em>) adalah kejadian yang menyebabkan data terungkap, diakses tanpa izin, hilang, atau diubah, baik akibat kesalahan teknis maupun tindakan berbahaya. Contoh:</p>
@@ -183,13 +183,13 @@
       <ul class="text-[14px] space-y-2 list-disc pl-5">
         <li><strong>Post-mortem:</strong> analisis akar masalah (<em>root cause analysis</em>).</li>
         <li><strong>Perbaikan:</strong> menambal kerentanan, memperketat kontrol akses.</li>
-        <li><strong>Audit:</strong> verifikasi integritas data tersisa via SHA-256.</li>
+        <li><strong>Audit:</strong> memeriksa keutuhan data yang tersisa.</li>
         <li><strong>Dokumentasi:</strong> mencatat pelajaran untuk meningkatkan prosedur.</li>
       </ul>
 
       <h2 id="s8" class="text-2xl font-bold mt-10 mb-3 text-primary">8. Pengecualian (Bukan Breach)</h2>
       <ul class="text-[14px] space-y-2 list-disc pl-5">
-        <li>Akses sah oleh admin dalam tugas operasional (tidak menampilkan plaintext).</li>
+        <li>Akses sah oleh admin dalam tugas operasional (tidak membuka isi file).</li>
         <li>Gangguan layanan tanpa kebocoran data (lihat <a href="sla.html" class="underline" style="color: var(--primary);">SLA</a>).</li>
         <li>Perilaku yang diakibatkan kesalahan konfigurasi pengguna sendiri.</li>
       </ul>
@@ -201,7 +201,7 @@
       </p>
 
       <h2 id="s1e" class="text-2xl font-bold mt-12 mb-3 text-primary">1. Security Commitment</h2>
-      <p class="text-[14px]">We designed CipherVault with the assumption that every piece of data is a target. All files are encrypted (UHC + AES cascade) before storage, so a storage breach does not automatically expose plaintext. Nonetheless, we are prepared to respond when a breach occurs.</p>
+      <p class="text-[14px]">We designed CipherVault with the assumption that every piece of data is a target. All files are stored in encrypted form, so a storage breach does not automatically expose your file contents. Nonetheless, we are prepared to respond when a breach occurs.</p>
 
       <h2 id="s2e" class="text-2xl font-bold mt-10 mb-3 text-primary">2. Data Breach Definition</h2>
       <p class="text-[14px]">A personal data breach is an incident that leads to data being disclosed, accessed without authorization, lost, or altered, whether due to technical error or malicious action. Examples include:</p>
@@ -261,13 +261,13 @@
       <ul class="text-[14px] space-y-2 list-disc pl-5">
         <li><strong>Post-mortem:</strong> root cause analysis.</li>
         <li><strong>Remediation:</strong> patching vulnerabilities, tightening access controls.</li>
-        <li><strong>Audit:</strong> verifying integrity of remaining data via SHA-256.</li>
+        <li><strong>Audit:</strong> checking the integrity of the remaining data.</li>
         <li><strong>Documentation:</strong> recording lessons learned to improve procedures.</li>
       </ul>
 
       <h2 id="s8e" class="text-2xl font-bold mt-10 mb-3 text-primary">8. Exclusions (Not a Breach)</h2>
       <ul class="text-[14px] space-y-2 list-disc pl-5">
-        <li>Legitimate admin access during operational duties (does not expose plaintext).</li>
+        <li>Legitimate admin access during operational duties (does not open file contents).</li>
         <li>Service disruptions without data leakage (see <a href="sla.html" class="underline" style="color: var(--primary);">SLA</a>).</li>
         <li>Issues caused by user misconfiguration.</li>
       </ul>

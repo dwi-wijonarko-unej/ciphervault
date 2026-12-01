@@ -97,7 +97,7 @@
   <section class="border-b" style="border-color: var(--border); background: var(--surface);">
     <div class="max-w-6xl mx-auto px-5 py-10 grid grid-cols-12 gap-6 items-end">
       <div class="col-span-12 md:col-span-8">
-        <p class="text-[11px] uppercase tracking-[0.2em] mb-3" style="color: var(--muted-foreground);">Technical Documentation</p>
+        <p class="text-[11px] uppercase tracking-[0.2em] mb-3" style="color: var(--muted-foreground);">Panduan Sederhana · Simple Guide</p>
         <h1 class="font-heading font-bold leading-[0.95] tracking-tight text-primary" style="font-size: clamp(2.2rem, 6vw, 3.8rem);">
           <span class="lang-id">Cara Kerja<br>Enkripsi</span>
           <span class="lang-en">How<br>Encryption Works</span>
@@ -105,8 +105,8 @@
       </div>
       <div class="col-span-12 md:col-span-4 md:text-right space-y-1">
         <p class="text-[12px]" style="color: var(--muted-foreground);">
-          <span class="lang-id">Arsitektur hibrida UHC + AES + RSA</span>
-          <span class="lang-en">Hybrid architecture UHC + AES + RSA</span>
+          <span class="lang-id">Bagaimana file Anda dilindungi</span>
+          <span class="lang-en">How your files are protected</span>
         </p>
       </div>
     </div>
@@ -119,7 +119,7 @@
 
     <div class="mb-12">
       <p class="text-[15px] leading-relaxed" style="color: var(--muted-foreground);">
-        CipherVault menggunakan arsitektur enkripsi hibrida tiga lapis yang memastikan setiap file tersimpan dalam bentuk terenkripsi. Setiap file melalui pipeline tetap: <strong>AI Selector</strong> → <strong>UHC</strong> → <strong>AES-256-CBC</strong> → <strong>RSA Key Wrapping</strong>. Urutan ini selalu sama — tidak ada algoritma yang dipilih atau diganti secara dinamis.
+        CipherVault melindungi setiap file dengan beberapa lapis pengamanan. Saat Anda mengunggah file, isinya diacak dengan kunci unik, lalu dikunci lagi dengan lapisan kedua. Hanya Anda — dan orang yang Anda izinkan — yang bisa membukanya kembali.
       </p>
     </div>
 
@@ -127,7 +127,7 @@
     <div class="mb-16">
       <h2 class="text-2xl font-bold font-heading mb-8 flex items-center gap-3">
         <span class="flow-num flow-num_encrypt">E</span>
-        Alur Enkripsi (Upload)
+        Alur Pengamanan (Upload)
       </h2>
 
       <div class="space-y-6">
@@ -135,12 +135,12 @@
         <div class="flow-step flex gap-4">
           <span class="flow-num flow-num_encrypt">1</span>
           <div class="flex-1">
-            <h3 class="font-heading font-bold text-primary mb-1">AI Selector</h3>
-            <p class="text-[14px] mb-3" style="color: var(--muted-foreground);">AI Selector <strong>bukan</strong> pemilih algoritma. Ia hanya menganalisis file untuk menentukan parameter UHC yang optimal.</p>
+            <h3 class="font-heading font-bold text-primary mb-1">Pemeriksaan Otomatis</h3>
+            <p class="text-[14px] mb-3" style="color: var(--muted-foreground);">Sistem melihat jenis dan ukuran file Anda untuk menyesuaikan tingkat pengamanan. Ini tidak memilih algoritma — hanya menyiapkan pengaturan yang pas.</p>
             <div class="bg-muted border border-border rounded-lg p-4 text-[13px] space-y-1.5" style="color: var(--muted-foreground);">
-              <p><code>extract_features()</code> — Membaca ukuran, entropy, dan tipe file</p>
-              <p><code>adaptive_matrix()</code> — Menentukan ukuran matriks UHC (M)</p>
-              <p><code>select_r()</code> — Menentukan parameter r untuk Logistic Map</p>
+              <p>Melihat ukuran dan jenis file</p>
+              <p>Menyesuaikan tingkat pengacakan</p>
+              <p>Menyiapkan kunci unik</p>
             </div>
           </div>
         </div>
@@ -148,20 +148,20 @@
         <div class="flow-step flex gap-4">
           <span class="flow-num flow-num_encrypt">2</span>
           <div class="flex-1">
-            <h3 class="font-heading font-bold text-primary mb-1">Generate Session Key</h3>
-            <p class="text-[14px]" style="color: var(--muted-foreground);">Membangkitkan kunci acak 32 byte yang unik untuk setiap file. Kunci ini digunakan sebagai seed untuk UHC dan key untuk AES.</p>
+            <h3 class="font-heading font-bold text-primary mb-1">Membuat Kunci Unik</h3>
+            <p class="text-[14px]" style="color: var(--muted-foreground);">Setiap file mendapat kunci acaknya sendiri. Kunci ini hanya berlaku untuk file itu, jadi satu file yang terbuka tidak membahayakan file lain.</p>
           </div>
         </div>
 
         <div class="flow-step flex gap-4">
           <span class="flow-num flow-num_encrypt">3</span>
           <div class="flex-1">
-            <h3 class="font-heading font-bold text-primary mb-1">Lapisan 1: UHC (Inner Layer)</h3>
-            <p class="text-[14px] mb-3" style="color: var(--muted-foreground);">Unimodular Hill Cipher bekerja di modulus 257 — byte 0–255 dinaikkan menjadi 1–256 agar matriks kunci selalu bisa di-invert saat dekripsi.</p>
+            <h3 class="font-heading font-bold text-primary mb-1">Lapisan 1: Pengacakan Pertama</h3>
+            <p class="text-[14px] mb-3" style="color: var(--muted-foreground);">Isi file diacak dengan kunci unik tadi. Hasilnya sudah tidak terbaca sebagai file asli.</p>
             <div class="bg-muted border border-border rounded-lg p-4 text-[13px] space-y-1.5" style="color: var(--muted-foreground);">
-              <p>Logistic Map PRNG dengan seed = Session Key, parameter = r</p>
-              <p>Membangun matriks unimodular berukuran M × M</p>
-              <p>Mengenkripsi plaintext → menghasilkan intermediate ciphertext</p>
+              <p>Mengacak isi file dengan kunci unik</p>
+              <p>Hasilnya berbeda untuk setiap file</p>
+              <p>Belum bisa dibaca tanpa kunci</p>
             </div>
           </div>
         </div>
@@ -169,26 +169,24 @@
         <div class="flow-step flex gap-4">
           <span class="flow-num flow-num_encrypt">4</span>
           <div class="flex-1">
-            <h3 class="font-heading font-bold text-primary mb-1">Lapisan 2: AES-256-CBC (Outer Layer)</h3>
-            <p class="text-[14px]" style="color: var(--muted-foreground);">Mengenkripsi intermediate ciphertext dari UHC menggunakan Session Key. Menghasilkan final ciphertext yang disimpan ke disk.</p>
+            <h3 class="font-heading font-bold text-primary mb-1">Lapisan 2: Penguncian Standar Perbankan</h3>
+            <p class="text-[14px]" style="color: var(--muted-foreground);">Hasil pengacakan dikunci lagi dengan AES-256, standar enkripsi yang juga dipakai layanan perbankan. Lapisan ini membuat file sangat sulit dibuka paksa.</p>
           </div>
         </div>
 
         <div class="flow-step flex gap-4">
           <span class="flow-num flow-num_encrypt">5</span>
           <div class="flex-1">
-            <h3 class="font-heading font-bold text-primary mb-1">Key Wrapping</h3>
-            <p class="text-[14px] mb-3" style="color: var(--muted-foreground);">Session Key tidak pernah disimpan dalam keadaan plain. Dibungkus tergantung siapa yang akan mengakses:</p>
+            <h3 class="font-heading font-bold text-primary mb-1">Mengunci Kunci</h3>
+            <p class="text-[14px] mb-3" style="color: var(--muted-foreground);">Kunci file tidak disimpan apa adanya. Kunci itu dibungkus dengan kunci milik Anda, sehingga hanya Anda yang bisa membukanya.</p>
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div class="bg-muted border border-border rounded-lg p-4 text-[13px]" style="color: var(--muted-foreground);">
-                <p class="font-bold text-primary mb-1">Owner</p>
-                <p><code>AES-ECB(PBKDF2(password))</code></p>
-                <p>Session Key dibungkus dengan key derivasi dari password user</p>
+                <p class="font-bold text-primary mb-1">Pemilik</p>
+                <p>Dibuka dengan kata sandi Anda.</p>
               </div>
               <div class="bg-muted border border-border rounded-lg p-4 text-[13px]" style="color: var(--muted-foreground);">
-                <p class="font-bold text-primary mb-1">Sharing</p>
-                <p><code>RSA-OAEP 2048-bit</code></p>
-                <p>Session Key dibungkus dengan public key penerima</p>
+                <p class="font-bold text-primary mb-1">Berbagi</p>
+                <p>Dibuka dengan kunci khusus penerima.</p>
               </div>
             </div>
           </div>
@@ -198,7 +196,7 @@
           <span class="flow-num flow-num_encrypt">6</span>
           <div class="flex-1">
             <h3 class="font-heading font-bold text-primary mb-1">Simpan</h3>
-            <p class="text-[14px]" style="color: var(--muted-foreground);">Ciphertext disimpan ke disk. Wrapped key, metadata (M, r, IVs, SHA-256 hash), dan info file disimpan ke database. Plaintext tidak pernah disimpan.</p>
+            <p class="text-[14px]" style="color: var(--muted-foreground);">File yang sudah terkunci disimpan di server. Server hanya menyimpan bentuk acak — isi asli file tidak pernah tersimpan.</p>
           </div>
         </div>
 
@@ -209,7 +207,7 @@
     <div class="mb-16">
       <h2 class="text-2xl font-bold font-heading mb-8 flex items-center gap-3">
         <span class="flow-num flow-num_decrypt">D</span>
-        Alur Dekripsi (Download)
+        Alur Membuka File (Download)
       </h2>
 
       <div class="space-y-6">
@@ -217,16 +215,16 @@
         <div class="flow-step flex gap-4">
           <span class="flow-num flow-num_decrypt">1</span>
           <div class="flex-1">
-            <h3 class="font-heading font-bold text-primary mb-1">Key Unwrapping</h3>
-            <p class="text-[14px] mb-3" style="color: var(--muted-foreground);">Membuka bungkus Session Key berdasarkan peran pengguna:</p>
+            <h3 class="font-heading font-bold text-primary mb-1">Membuka Kunci</h3>
+            <p class="text-[14px] mb-3" style="color: var(--muted-foreground);">Saat Anda mengunduh, sistem membuka bungkus kunci file menggunakan identitas Anda.</p>
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div class="bg-muted border border-border rounded-lg p-4 text-[13px]" style="color: var(--muted-foreground);">
-                <p class="font-bold text-primary mb-1">Owner</p>
-                <p><code>AES-ECB_Decrypt(PBKDF2(password))</code></p>
+                <p class="font-bold text-primary mb-1">Pemilik</p>
+                <p>Dibuka dengan kata sandi Anda.</p>
               </div>
               <div class="bg-muted border border-border rounded-lg p-4 text-[13px]" style="color: var(--muted-foreground);">
-                <p class="font-bold text-primary mb-1">Recipient</p>
-                <p><code>RSA-OAEP_Decrypt(private key)</code></p>
+                <p class="font-bold text-primary mb-1">Penerima</p>
+                <p>Dibuka dengan kunci khusus mereka.</p>
               </div>
             </div>
           </div>
@@ -235,32 +233,32 @@
         <div class="flow-step flex gap-4">
           <span class="flow-num flow-num_decrypt">2</span>
           <div class="flex-1">
-            <h3 class="font-heading font-bold text-primary mb-1">Baca Metadata</h3>
-            <p class="text-[14px]" style="color: var(--muted-foreground);">Mengambil nilai M (ukuran matriks), r (parameter logistic), dan IVs dari database untuk merekonstruksi kunci UHC.</p>
+            <h3 class="font-heading font-bold text-primary mb-1">Menyiapkan Pengaturan</h3>
+            <p class="text-[14px]" style="color: var(--muted-foreground);">Sistem mengambil catatan kecil yang dibutuhkan untuk membuka file kembali.</p>
           </div>
         </div>
 
         <div class="flow-step flex gap-4">
           <span class="flow-num flow-num_decrypt">3</span>
           <div class="flex-1">
-            <h3 class="font-heading font-bold text-primary mb-1">Balikkan Lapisan 2: AES-256-CBC</h3>
-            <p class="text-[14px]" style="color: var(--muted-foreground);">Mendekripsi ciphertext menggunakan Session Key → menghasilkan intermediate ciphertext.</p>
+            <h3 class="font-heading font-bold text-primary mb-1">Membuka Lapisan 2</h3>
+            <p class="text-[14px]" style="color: var(--muted-foreground);">Lapisan penguncian terakhir dibuka dengan kunci file.</p>
           </div>
         </div>
 
         <div class="flow-step flex gap-4">
           <span class="flow-num flow-num_decrypt">4</span>
           <div class="flex-1">
-            <h3 class="font-heading font-bold text-primary mb-1">Balikkan Lapisan 1: UHC</h3>
-            <p class="text-[14px]" style="color: var(--muted-foreground);">Merekonstruksi matriks unimodular dari Session Key, r, dan M. Melakukan UHC decrypt → menghasilkan plaintext.</p>
+            <h3 class="font-heading font-bold text-primary mb-1">Membuka Lapisan 1</h3>
+            <p class="text-[14px]" style="color: var(--muted-foreground);">Pengacakan pertama dibalik, sehingga isi file kembali seperti semula.</p>
           </div>
         </div>
 
         <div class="flow-step flex gap-4">
           <span class="flow-num flow-num_decrypt">5</span>
           <div class="flex-1">
-            <h3 class="font-heading font-bold text-primary mb-1">Verifikasi Integritas</h3>
-            <p class="text-[14px]" style="color: var(--muted-foreground);">Menghitung ulang SHA-256 dari plaintext hasil dekripsi dan membandingkannya dengan hash yang tersimpan. Jika tidak cocok → file ditolak.</p>
+            <h3 class="font-heading font-bold text-primary mb-1">Pemeriksaan Keutuhan</h3>
+            <p class="text-[14px]" style="color: var(--muted-foreground);">Sistem memastikan file tidak berubah atau rusak selama disimpan. Jika ada yang tidak cocok, file tidak akan diberikan.</p>
           </div>
         </div>
 
@@ -269,23 +267,23 @@
 
     <!-- KEY CONCEPTS -->
     <div class="mb-12">
-      <h2 class="text-2xl font-bold font-heading mb-6">Konsep Kunci</h2>
+      <h2 class="text-2xl font-bold font-heading mb-6">Hal Penting</h2>
       <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
         <div class="bg-muted border border-border rounded-lg p-5">
-          <h3 class="font-heading font-bold text-primary mb-2">Mod 257</h3>
-          <p class="text-[13px] leading-relaxed" style="color: var(--muted-foreground);">UHC menggunakan modulus 257 (prima) bukan 256. Byte 0–255 dinaikkan menjadi 1–256 sebelum operasi matriks, menjamin setiap matriks kunci memiliki inverse — syarat mutlak agar dekripsi selalu berhasil.</p>
+          <h3 class="font-heading font-bold text-primary mb-2">Berlapis Ganda</h3>
+          <p class="text-[13px] leading-relaxed" style="color: var(--muted-foreground);">File diamankan dengan lebih dari satu lapisan. Lapisan tambahan membuatnya jauh lebih sulit dibuka tanpa izin.</p>
         </div>
         <div class="bg-muted border border-border rounded-lg p-5">
-          <h3 class="font-heading font-bold text-primary mb-2">Logistic Map</h3>
-          <p class="text-[13px] leading-relaxed" style="color: var(--muted-foreground);">PRNG chaos-based yang menghasilkan deret pseudo-acak dari seed (Session Key) dan parameter r. Digunakan untuk membangun matriks UHC yang unik per file.</p>
+          <h3 class="font-heading font-bold text-primary mb-2">Kunci Unik per File</h3>
+          <p class="text-[13px] leading-relaxed" style="color: var(--muted-foreground);">Setiap file punya kunci sendiri. Membuka satu file tidak membuka file lainnya.</p>
         </div>
         <div class="bg-muted border border-border rounded-lg p-5">
-          <h3 class="font-heading font-bold text-primary mb-2">Enkripsi Saat Disimpan</h3>
-          <p class="text-[13px] leading-relaxed" style="color: var(--muted-foreground);">File disimpan dalam bentuk ciphertext, bukan teks asli. Kunci sesi dibungkus (wrapped) sebelum disimpan sehingga tidak pernah tersimpan dalam bentuk asli.</p>
+          <h3 class="font-heading font-bold text-primary mb-2">Aman Saat Disimpan</h3>
+          <p class="text-[13px] leading-relaxed" style="color: var(--muted-foreground);">Isi file tidak pernah disimpan dalam bentuk asli, hanya versi acaknya.</p>
         </div>
         <div class="bg-muted border border-border rounded-lg p-5">
-          <h3 class="font-heading font-bold text-primary mb-2">Double Key Wrapping</h3>
-          <p class="text-[13px] leading-relaxed" style="color: var(--muted-foreground);">Session Key dibungkus dua cara: owner menggunakan password-derived key (PBKDF2), penerima sharing menggunakan RSA public key. Memungkinkan sharing tanpa mengungkap password.</p>
+          <h3 class="font-heading font-bold text-primary mb-2">Berbagi Tanpa Membocorkan Kata Sandi</h3>
+          <p class="text-[13px] leading-relaxed" style="color: var(--muted-foreground);">Anda bisa berbagi file tanpa memberi tahu kata sandi Anda. Kunci khusus dibuat untuk penerima.</p>
         </div>
       </div>
     </div>
@@ -299,7 +297,7 @@
 
     <div class="mb-12">
       <p class="text-[15px] leading-relaxed" style="color: var(--muted-foreground);">
-        CipherVault uses a three-layer hybrid encryption architecture that ensures every file is stored in encrypted form. Every file follows a fixed pipeline: <strong>AI Selector</strong> → <strong>UHC</strong> → <strong>AES-256-CBC</strong> → <strong>RSA Key Wrapping</strong>. This order is always the same — no algorithm is selected or swapped dynamically.
+        CipherVault protects every file with several layers of security. When you upload a file, its contents are scrambled with a unique key, then locked again with a second layer. Only you — and the people you allow — can open it again.
       </p>
     </div>
 
@@ -307,7 +305,7 @@
     <div class="mb-16">
       <h2 class="text-2xl font-bold font-heading mb-8 flex items-center gap-3">
         <span class="flow-num flow-num_encrypt">E</span>
-        Encryption Flow (Upload)
+        Protection Flow (Upload)
       </h2>
 
       <div class="space-y-6">
@@ -315,12 +313,12 @@
         <div class="flow-step flex gap-4">
           <span class="flow-num flow-num_encrypt">1</span>
           <div class="flex-1">
-            <h3 class="font-heading font-bold text-primary mb-1">AI Selector</h3>
-            <p class="text-[14px] mb-3" style="color: var(--muted-foreground);">The AI Selector does <strong>not</strong> choose algorithms. It only analyzes the file to determine optimal UHC parameters.</p>
+            <h3 class="font-heading font-bold text-primary mb-1">Automatic Check</h3>
+            <p class="text-[14px] mb-3" style="color: var(--muted-foreground);">The system looks at your file's type and size to adjust the level of protection. It does not choose algorithms — it just prepares the right settings.</p>
             <div class="bg-muted border border-border rounded-lg p-4 text-[13px] space-y-1.5" style="color: var(--muted-foreground);">
-              <p><code>extract_features()</code> — Reads file size, entropy, and type</p>
-              <p><code>adaptive_matrix()</code> — Determines UHC matrix size (M)</p>
-              <p><code>select_r()</code> — Determines parameter r for Logistic Map</p>
+              <p>Looks at the file size and type</p>
+              <p>Adjusts the level of scrambling</p>
+              <p>Prepares a unique key</p>
             </div>
           </div>
         </div>
@@ -328,20 +326,20 @@
         <div class="flow-step flex gap-4">
           <span class="flow-num flow-num_encrypt">2</span>
           <div class="flex-1">
-            <h3 class="font-heading font-bold text-primary mb-1">Generate Session Key</h3>
-            <p class="text-[14px]" style="color: var(--muted-foreground);">Generates a unique random 32-byte key for each file. This key serves as the seed for UHC and the key for AES.</p>
+            <h3 class="font-heading font-bold text-primary mb-1">Creating a Unique Key</h3>
+            <p class="text-[14px]" style="color: var(--muted-foreground);">Every file gets its own random key. This key only works for that file, so one exposed file does not put the others at risk.</p>
           </div>
         </div>
 
         <div class="flow-step flex gap-4">
           <span class="flow-num flow-num_encrypt">3</span>
           <div class="flex-1">
-            <h3 class="font-heading font-bold text-primary mb-1">Layer 1: UHC (Inner Layer)</h3>
-            <p class="text-[14px] mb-3" style="color: var(--muted-foreground);">Unimodular Hill Cipher operates in modulus 257 — bytes 0–255 are elevated to 1–256 so the key matrix can always be inverted during decryption.</p>
+            <h3 class="font-heading font-bold text-primary mb-1">Layer 1: First Scrambling</h3>
+            <p class="text-[14px] mb-3" style="color: var(--muted-foreground);">The file's contents are scrambled with that unique key. The result no longer reads like the original file.</p>
             <div class="bg-muted border border-border rounded-lg p-4 text-[13px] space-y-1.5" style="color: var(--muted-foreground);">
-              <p>Logistic Map PRNG with seed = Session Key, parameter = r</p>
-              <p>Builds a unimodular matrix of size M × M</p>
-              <p>Encrypts plaintext → produces intermediate ciphertext</p>
+              <p>Scrambles the contents with a unique key</p>
+              <p>The result is different for every file</p>
+              <p>Cannot be read without the key</p>
             </div>
           </div>
         </div>
@@ -349,26 +347,24 @@
         <div class="flow-step flex gap-4">
           <span class="flow-num flow-num_encrypt">4</span>
           <div class="flex-1">
-            <h3 class="font-heading font-bold text-primary mb-1">Layer 2: AES-256-CBC (Outer Layer)</h3>
-            <p class="text-[14px]" style="color: var(--muted-foreground);">Encrypts the intermediate ciphertext from UHC using the Session Key. Produces the final ciphertext stored to disk.</p>
+            <h3 class="font-heading font-bold text-primary mb-1">Layer 2: Bank-Grade Lock</h3>
+            <p class="text-[14px]" style="color: var(--muted-foreground);">The scrambled result is locked again with AES-256, the encryption standard also used by banking services. This layer makes the file extremely hard to force open.</p>
           </div>
         </div>
 
         <div class="flow-step flex gap-4">
           <span class="flow-num flow-num_encrypt">5</span>
           <div class="flex-1">
-            <h3 class="font-heading font-bold text-primary mb-1">Key Wrapping</h3>
-            <p class="text-[14px] mb-3" style="color: var(--muted-foreground);">The Session Key is never stored in plaintext. It is wrapped depending on who will access it:</p>
+            <h3 class="font-heading font-bold text-primary mb-1">Locking the Key</h3>
+            <p class="text-[14px] mb-3" style="color: var(--muted-foreground);">The file's key is never stored as-is. It is wrapped with a key that belongs to you, so only you can open it.</p>
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div class="bg-muted border border-border rounded-lg p-4 text-[13px]" style="color: var(--muted-foreground);">
                 <p class="font-bold text-primary mb-1">Owner</p>
-                <p><code>AES-ECB(PBKDF2(password))</code></p>
-                <p>Session Key wrapped with password-derived key</p>
+                <p>Opened with your password.</p>
               </div>
               <div class="bg-muted border border-border rounded-lg p-4 text-[13px]" style="color: var(--muted-foreground);">
                 <p class="font-bold text-primary mb-1">Sharing</p>
-                <p><code>RSA-OAEP 2048-bit</code></p>
-                <p>Session Key wrapped with recipient's public key</p>
+                <p>Opened with the recipient's special key.</p>
               </div>
             </div>
           </div>
@@ -378,7 +374,7 @@
           <span class="flow-num flow-num_encrypt">6</span>
           <div class="flex-1">
             <h3 class="font-heading font-bold text-primary mb-1">Save</h3>
-            <p class="text-[14px]" style="color: var(--muted-foreground);">Ciphertext is saved to disk. Wrapped key, metadata (M, r, IVs, SHA-256 hash), and file info are saved to the database. Plaintext is never stored.</p>
+            <p class="text-[14px]" style="color: var(--muted-foreground);">The locked file is saved on the server. The server only stores the scrambled version — the original contents are never saved.</p>
           </div>
         </div>
 
@@ -389,7 +385,7 @@
     <div class="mb-16">
       <h2 class="text-2xl font-bold font-heading mb-8 flex items-center gap-3">
         <span class="flow-num flow-num_decrypt">D</span>
-        Decryption Flow (Download)
+        Opening Flow (Download)
       </h2>
 
       <div class="space-y-6">
@@ -397,16 +393,16 @@
         <div class="flow-step flex gap-4">
           <span class="flow-num flow-num_decrypt">1</span>
           <div class="flex-1">
-            <h3 class="font-heading font-bold text-primary mb-1">Key Unwrapping</h3>
-            <p class="text-[14px] mb-3" style="color: var(--muted-foreground);">Unwraps the Session Key based on the user's role:</p>
+            <h3 class="font-heading font-bold text-primary mb-1">Unlocking the Key</h3>
+            <p class="text-[14px] mb-3" style="color: var(--muted-foreground);">When you download, the system unwraps the file's key using your identity.</p>
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div class="bg-muted border border-border rounded-lg p-4 text-[13px]" style="color: var(--muted-foreground);">
                 <p class="font-bold text-primary mb-1">Owner</p>
-                <p><code>AES-ECB_Decrypt(PBKDF2(password))</code></p>
+                <p>Opened with your password.</p>
               </div>
               <div class="bg-muted border border-border rounded-lg p-4 text-[13px]" style="color: var(--muted-foreground);">
                 <p class="font-bold text-primary mb-1">Recipient</p>
-                <p><code>RSA-OAEP_Decrypt(private key)</code></p>
+                <p>Opened with their special key.</p>
               </div>
             </div>
           </div>
@@ -415,32 +411,32 @@
         <div class="flow-step flex gap-4">
           <span class="flow-num flow-num_decrypt">2</span>
           <div class="flex-1">
-            <h3 class="font-heading font-bold text-primary mb-1">Read Metadata</h3>
-            <p class="text-[14px]" style="color: var(--muted-foreground);">Retrieves M (matrix size), r (logistic parameter), and IVs from the database to reconstruct the UHC key.</p>
+            <h3 class="font-heading font-bold text-primary mb-1">Loading the Settings</h3>
+            <p class="text-[14px]" style="color: var(--muted-foreground);">The system fetches the small notes it needs to open the file again.</p>
           </div>
         </div>
 
         <div class="flow-step flex gap-4">
           <span class="flow-num flow-num_decrypt">3</span>
           <div class="flex-1">
-            <h3 class="font-heading font-bold text-primary mb-1">Reverse Layer 2: AES-256-CBC</h3>
-            <p class="text-[14px]" style="color: var(--muted-foreground);">Decrypts ciphertext using the Session Key → produces intermediate ciphertext.</p>
+            <h3 class="font-heading font-bold text-primary mb-1">Undo Layer 2</h3>
+            <p class="text-[14px]" style="color: var(--muted-foreground);">The last locking layer is opened with the file's key.</p>
           </div>
         </div>
 
         <div class="flow-step flex gap-4">
           <span class="flow-num flow-num_decrypt">4</span>
           <div class="flex-1">
-            <h3 class="font-heading font-bold text-primary mb-1">Reverse Layer 1: UHC</h3>
-            <p class="text-[14px]" style="color: var(--muted-foreground);">Reconstructs the unimodular matrix from Session Key, r, and M. Performs UHC decrypt → produces plaintext.</p>
+            <h3 class="font-heading font-bold text-primary mb-1">Undo Layer 1</h3>
+            <p class="text-[14px]" style="color: var(--muted-foreground);">The first scrambling is reversed, so the file's contents return to normal.</p>
           </div>
         </div>
 
         <div class="flow-step flex gap-4">
           <span class="flow-num flow-num_decrypt">5</span>
           <div class="flex-1">
-            <h3 class="font-heading font-bold text-primary mb-1">Verify Integrity</h3>
-            <p class="text-[14px]" style="color: var(--muted-foreground);">Recalculates SHA-256 from the decrypted plaintext and compares it with the stored hash. If it doesn't match → the file is rejected.</p>
+            <h3 class="font-heading font-bold text-primary mb-1">Integrity Check</h3>
+            <p class="text-[14px]" style="color: var(--muted-foreground);">The system makes sure the file was not changed or damaged while stored. If anything does not match, the file is not released.</p>
           </div>
         </div>
 
@@ -449,23 +445,23 @@
 
     <!-- KEY CONCEPTS -->
     <div class="mb-12">
-      <h2 class="text-2xl font-bold font-heading mb-6">Key Concepts</h2>
+      <h2 class="text-2xl font-bold font-heading mb-6">Key Ideas</h2>
       <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
         <div class="bg-muted border border-border rounded-lg p-5">
-          <h3 class="font-heading font-bold text-primary mb-2">Mod 257</h3>
-          <p class="text-[13px] leading-relaxed" style="color: var(--muted-foreground);">UHC uses modulus 257 (prime) instead of 256. Bytes 0–255 are elevated to 1–256 before matrix operations, guaranteeing every key matrix has an inverse — an absolute requirement for decryption to always succeed.</p>
+          <h3 class="font-heading font-bold text-primary mb-2">Multiple Layers</h3>
+          <p class="text-[13px] leading-relaxed" style="color: var(--muted-foreground);">Files are protected by more than one layer. The extra layer makes them far harder to open without permission.</p>
         </div>
         <div class="bg-muted border border-border rounded-lg p-5">
-          <h3 class="font-heading font-bold text-primary mb-2">Logistic Map</h3>
-          <p class="text-[13px] leading-relaxed" style="color: var(--muted-foreground);">A chaos-based PRNG that generates a pseudo-random sequence from a seed (Session Key) and parameter r. Used to build a unique UHC matrix per file.</p>
+          <h3 class="font-heading font-bold text-primary mb-2">A Unique Key per File</h3>
+          <p class="text-[13px] leading-relaxed" style="color: var(--muted-foreground);">Every file has its own key. Opening one file does not open the others.</p>
         </div>
         <div class="bg-muted border border-border rounded-lg p-5">
-          <h3 class="font-heading font-bold text-primary mb-2">Encryption at Rest</h3>
-          <p class="text-[13px] leading-relaxed" style="color: var(--muted-foreground);">Files are stored as ciphertext, not plaintext. Session keys are wrapped before being stored, so they are never saved in plain form.</p>
+          <h3 class="font-heading font-bold text-primary mb-2">Safe While Stored</h3>
+          <p class="text-[13px] leading-relaxed" style="color: var(--muted-foreground);">The original contents are never stored, only the scrambled version.</p>
         </div>
         <div class="bg-muted border border-border rounded-lg p-5">
-          <h3 class="font-heading font-bold text-primary mb-2">Double Key Wrapping</h3>
-          <p class="text-[13px] leading-relaxed" style="color: var(--muted-foreground);">The Session Key is wrapped two ways: the owner uses a password-derived key (PBKDF2), while sharing recipients use an RSA public key. This enables sharing without exposing passwords.</p>
+          <h3 class="font-heading font-bold text-primary mb-2">Share Without Sharing Passwords</h3>
+          <p class="text-[13px] leading-relaxed" style="color: var(--muted-foreground);">You can share a file without revealing your password. A special key is created for the recipient.</p>
         </div>
       </div>
     </div>

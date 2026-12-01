@@ -172,7 +172,7 @@ const FileList = (() => {
                       <span>ID: ${file.id}</span>
                       <span class="inline-flex items-center gap-0.5 text-[10px]" style="color: var(--success);">
                         <svg xmlns="http://www.w3.org/2000/svg" width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
-                        ${file.encryption_type || "UHC+AES+RSA"}
+                        ${I18n.t("files.row_encrypted")}
                       </span>
                     </div>
                   </div>
@@ -222,10 +222,7 @@ const FileList = (() => {
   function renderStats(total) {
     const area = document.getElementById("stats-area");
     if (!area) return;
-    const cfg = App.getSystemConfig();
-    const encLabel = cfg
-      ? `UHC + ${cfg.layer2_algorithm || "AES-256-CBC + RSA-OAEP"}`
-      : "UHC + AES + RSA";
+    const encLabel = I18n.t("files.stats_encryption_value");
     area.innerHTML = `
       <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-6">
         <div class="shadcn-card p-4 shadow-sm">
